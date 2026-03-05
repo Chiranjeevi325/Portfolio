@@ -11,7 +11,7 @@ const quickLinks = [
 
 const socialLinks = [
   { icon: Github, href: 'https://github.com/Chiranjeevi325', label: 'GitHub' },
-  { icon: Linkedin, href: 'https://linkedin.com/in/pothina-chiranjeevi', label: 'LinkedIn' },
+  { icon: Linkedin, href: 'https://www.linkedin.com/in/pothina-chiranjeevi-8a0729304', label: 'LinkedIn' },
   { icon: Mail, href: 'mailto:chiranjeevipothina325@gmail.com', label: 'Email' },
 ];
 

@@ -5,9 +5,9 @@ const experiences = [
   {
     title: 'Full Stack & Python Developer',
     company: 'Mastishka Information Technologies Pvt Ltd',
-    location: 'Visakhapatnam, India',
-    duration: '2024 - Present',
-    type: 'Full-time',
+    location: 'Hyderabad, India',
+    duration: '2026 - Present',
+    type: 'Internship',
     description:
       'Working on production-grade platforms with focus on secure video streaming and enterprise dashboard solutions.',
     achievements: [

@@ -69,6 +69,16 @@ const skillCategories = [
     ],
     color: 'from-indigo-500 to-violet-500',
   },
+  {
+    title: 'Tools & Platforms',
+    icon: Layers,
+    skills: [
+      { name: 'Git', level: 85 },
+      { name: 'Antigravity', level: 95 },
+      { name: 'Linux', level: 75 },
+    ],
+    color: 'from-green-500 to-cyan-500',
+  }
 ];
 
 const techStack = [

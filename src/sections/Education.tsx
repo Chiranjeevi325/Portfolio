@@ -7,7 +7,6 @@ const education = [
     institution: 'Anil Neerukonda Institute of Technology and Sciences (ANITS)',
     location: 'Visakhapatnam, India',
     duration: '2022 - 2026',
-    score: 'CGPA: 7.09',
     description: 'Pursuing Bachelor of Technology with focus on software development, algorithms, and system design.',
     achievements: [
       'Active participation in coding competitions',
@@ -22,7 +21,6 @@ const education = [
     institution: 'Narayana Junior College',
     location: 'India',
     duration: '2020 - 2022',
-    score: '88.1%',
     description: 'Completed higher secondary education with Mathematics, Physics, and Chemistry.',
     achievements: ['Strong academic performance in Mathematics and Science subjects'],
     icon: BookOpen,
@@ -33,7 +31,6 @@ const education = [
     institution: "Dr KKR's Gowtham School",
     location: 'India',
     duration: '2019 - 2020',
-    score: '68%',
     description: 'Completed secondary school education with focus on foundational subjects.',
     achievements: ['Built strong foundation for higher studies'],
     icon: Award,

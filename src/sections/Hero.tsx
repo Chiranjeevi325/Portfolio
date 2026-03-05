@@ -118,7 +118,7 @@ export function Hero({ onNavigate }: HeroProps) {
             <Github className="w-5 h-5" />
           </a>
           <a
-            href="https://linkedin.com/in/pothina-chiranjeevi"
+            href="https://www.linkedin.com/in/pothina-chiranjeevi-8a0729304"
             target="_blank"
             rel="noopener noreferrer"
             className="social-icon p-3 rounded-full bg-muted hover:bg-primary/10 text-muted-foreground"
@@ -152,8 +152,8 @@ export function Hero({ onNavigate }: HeroProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
             <div>
-              <div className="text-2xl sm:text-3xl font-bold text-primary">2+</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Years Experience</div>
+              <div className="text-2xl sm:text-3xl font-bold text-primary">Fresher</div>
+              <div className="text-xs sm:text-sm text-muted-foreground">Experience</div>
             </div>
             <div>
               <div className="text-2xl sm:text-3xl font-bold text-primary">5+</div>
