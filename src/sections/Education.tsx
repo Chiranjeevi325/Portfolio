@@ -1,7 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { GraduationCap, Calendar, MapPin, Award, BookOpen } from 'lucide-react';
 
-const education = [
+interface EducationItem {
+  degree: string;
+  institution: string;
+  location: string;
+  duration: string;
+  description: string;
+  achievements: string[];
+  icon: typeof GraduationCap;
+  color: string;
+}
+
+const education: EducationItem[] = [
   {
     degree: 'B.Tech in Computer Science and Engineering',
     institution: 'Anil Neerukonda Institute of Technology and Sciences (ANITS)',
@@ -69,9 +80,8 @@ export function Education() {
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
         <div
-          className={`text-center mb-16 transition-all duration-700 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
+          className={`text-center mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+            }`}
         >
           <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
             Education
@@ -90,9 +100,8 @@ export function Education() {
           {education.map((edu, index) => (
             <div
               key={edu.degree}
-              className={`education-card bg-card rounded-xl p-6 border border-border card-hover transition-all duration-700 ${
-                isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
-              }`}
+              className={`education-card bg-card rounded-xl p-6 border border-border card-hover transition-all duration-700 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
+                }`}
               style={{ transitionDelay: `${index * 150}ms` }}
             >
               <div className="flex flex-col md:flex-row md:items-start gap-6">
@@ -109,10 +118,6 @@ export function Education() {
                     <div>
                       <h3 className="text-xl font-semibold text-foreground">{edu.degree}</h3>
                       <p className="text-primary font-medium">{edu.institution}</p>
-                    </div>
-                    <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium w-fit">
-                      <Award className="w-4 h-4" />
-                      {edu.score}
                     </div>
                   </div>
 
