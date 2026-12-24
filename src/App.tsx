@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Hero } from './sections/Hero';
 import { About } from './sections/About';
-import { Skills } from './sections/Skills';
 import { Experience } from './sections/Experience';
 import { Projects } from './sections/Projects';
+import { Skills } from './sections/Skills';
 import { Education } from './sections/Education';
 import { Contact } from './sections/Contact';
 import { Navigation } from './sections/Navigation';
@@ -12,55 +12,37 @@ import './App.css';
 
 function App() {
   const [activeSection, setActiveSection] = useState('hero');
-  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+    // The browser looks for #section before React has drawn it, so go there now.
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
 
-      // Update active section based on scroll position
-      const sections = ['hero', 'about', 'skills', 'experience', 'projects', 'education', 'contact'];
-      for (const section of sections) {
-        const element = document.getElementById(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 100 && rect.bottom >= 100) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    // The active section is whichever one crosses a line 40% down the screen.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries.filter((entry) => entry.isIntersecting).at(-1);
+        if (current) setActiveSection(current.target.id);
+      },
+      { rootMargin: '-40% 0px -60% 0px' }
+    );
+    document.querySelectorAll('main > section').forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
   }, []);
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navigation 
-        isScrolled={isScrolled} 
-        activeSection={activeSection} 
-        onNavigate={scrollToSection} 
-      />
+    <>
+      <Navigation activeSection={activeSection} />
       <main>
-        <Hero onNavigate={scrollToSection} />
+        <Hero />
         <About />
-        <Skills />
         <Experience />
         <Projects />
+        <Skills />
         <Education />
         <Contact />
       </main>
       <Footer />
-    </div>
+    </>
   );
 }
 

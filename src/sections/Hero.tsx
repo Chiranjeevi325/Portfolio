@@ -1,173 +1,98 @@
-import { useEffect, useState } from 'react';
-import { ArrowDown, Github, Linkedin, Mail } from 'lucide-react';
+import { useState, type PointerEvent } from 'react';
+import { Github, Linkedin } from 'lucide-react';
+import { DashboardStack } from '@/components/DashboardStack';
 import { Button } from '@/components/ui/button';
+import { profile } from '@/data/resume';
+import { reducedMotion } from '@/lib/motion';
 
-interface HeroProps {
-  onNavigate: (section: string) => void;
-}
+const socials = [
+  { icon: Github, label: 'GitHub', href: profile.github },
+  { icon: Linkedin, label: 'LinkedIn', href: profile.linkedin },
+];
 
-export function Hero({ onNavigate }: HeroProps) {
-  const [displayText, setDisplayText] = useState('');
-  const roles = ['Full Stack Developer', 'Python Developer', 'Backend Developer'];
-  const [currentRoleIndex, setCurrentRoleIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
+/** Words in the intro that pull a layer out of the drawing, in the colour of that layer. */
+const LAYERS: Record<string, string> = { HTML5: 'coral', CSS3: 'sky', JavaScript: 'sun' };
+const introParts = profile.intro.split(new RegExp(`(${Object.keys(LAYERS).join('|')})`));
 
-  useEffect(() => {
-    const currentRole = roles[currentRoleIndex];
-    const typingSpeed = isDeleting ? 50 : 100;
+const buttonSize = 'h-14 px-5 text-base max-sm:flex-1 sm:px-7 sm:text-lg';
 
-    const timeout = setTimeout(() => {
-      if (!isDeleting && displayText === currentRole) {
-        setTimeout(() => setIsDeleting(true), 2000);
-      } else if (isDeleting && displayText === '') {
-        setIsDeleting(false);
-        setCurrentRoleIndex((prev) => (prev + 1) % roles.length);
-      } else {
-        setDisplayText(
-          isDeleting
-            ? currentRole.substring(0, displayText.length - 1)
-            : currentRole.substring(0, displayText.length + 1)
-        );
-      }
-    }, typingSpeed);
+export function Hero() {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
 
-    return () => clearTimeout(timeout);
-  }, [displayText, isDeleting, currentRoleIndex, roles]);
+  /** Turns the drawing a little towards the mouse. */
+  const handlePointerMove = ({ clientX, clientY, pointerType, currentTarget }: PointerEvent<HTMLElement>) => {
+    if (pointerType !== 'mouse' || reducedMotion.matches) return;
+    const stage = currentTarget.querySelector<HTMLElement>('.layers-stage')!;
+    stage.style.setProperty('--turn', String((clientX / window.innerWidth - 0.5) * 16));
+    stage.style.setProperty('--tilt', String((0.5 - clientY / window.innerHeight) * 10));
+  };
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center hero-pattern overflow-hidden"
+      onPointerMove={handlePointerMove}
+      className="blue overflow-hidden bg-background text-foreground"
     >
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-secondary/10 rounded-full blur-3xl animate-float delay-300" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-3xl" />
-      </div>
+      <div className="wrap grid items-center gap-x-6 gap-y-8 pb-14 pt-10 sm:pt-14 lg:min-h-[min(46rem,calc(100svh-4.5rem))] lg:grid-cols-[1fr_1.08fr] lg:py-6">
+        <div>
+          <h1>
+            <span className="block w-min text-[clamp(3.25rem,14.5vw,6rem)] leading-[0.96] tracking-[-0.045em] lg:text-[clamp(4.25rem,5.9vw,6.25rem)]">
+              {profile.name}
+            </span>
+            <span className="mt-4 block text-[clamp(1.625rem,1.2rem+1.6vw,2.25rem)] font-bold leading-tight tracking-[-0.025em] text-muted-foreground">
+              {profile.role}
+            </span>
+          </h1>
 
-      {/* Grid pattern overlay */}
-      <div
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-          backgroundSize: '50px 50px',
-        }}
-      />
+          <p className="mt-5 max-w-[30rem] text-xl leading-[1.7] sm:text-[1.375rem] sm:leading-[1.7]">
+            {introParts.map((part) =>
+              LAYERS[part] ? (
+                <button
+                  key={part}
+                  type="button"
+                  aria-pressed={part === picked}
+                  onClick={() => setPicked(part === picked ? null : part)}
+                  onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(part)}
+                  onPointerLeave={() => setHovered(null)}
+                  className={`${LAYERS[part]} rounded-[0.5rem] bg-background px-2 font-semibold leading-normal text-foreground transition-shadow [--ring:0_0%_100%] hover:shadow-[0_0_0_3px_#fff] aria-pressed:shadow-[0_0_0_3px_#fff]`}
+                >
+                  {part}
+                </button>
+              ) : (
+                part
+              )
+            )}
+          </p>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-20">
-        {/* Greeting */}
-        <div className="animate-fade-in-up">
-          <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6">
-            Hello, I'm
-          </span>
-        </div>
-
-        {/* Name */}
-        <h1 className="animate-fade-in-up delay-100 text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-4">
-          <span className="gradient-text">Pothina Chiranjeevi</span>
-        </h1>
-
-        {/* Animated Role */}
-        <div className="animate-fade-in-up delay-200 h-12 sm:h-16 mb-8">
-          <span className="text-xl sm:text-2xl md:text-3xl text-muted-foreground font-light">
-            {displayText}
-            <span className="inline-block w-0.5 h-6 sm:h-8 bg-primary ml-1 animate-pulse" />
-          </span>
-        </div>
-
-        {/* Description */}
-        <p className="animate-fade-in-up delay-300 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-          Passionate developer with hands-on experience in building scalable web applications,
-          secure backend systems, and innovative solutions. Specialized in{' '}
-          <span className="text-primary font-medium">Node.js</span>,{' '}
-          <span className="text-primary font-medium">Python</span>, and{' '}
-          <span className="text-primary font-medium">MySQL</span> with expertise in content
-          protection and API development.
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="animate-fade-in-up delay-400 flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-          <Button
-            size="lg"
-            onClick={() => onNavigate('contact')}
-            className="btn-shine w-full sm:w-auto px-8"
-          >
-            Get In Touch
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => onNavigate('projects')}
-            className="w-full sm:w-auto px-8"
-          >
-            View My Work
-          </Button>
-        </div>
-
-        {/* Social Links */}
-        <div className="animate-fade-in-up delay-500 flex items-center justify-center gap-6 mb-16">
-          <a
-            href="https://github.com/Chiranjeevi325"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="social-icon p-3 rounded-full bg-muted hover:bg-primary/10 text-muted-foreground"
-            aria-label="GitHub"
-          >
-            <Github className="w-5 h-5" />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/pothina-chiranjeevi-8a0729304"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="social-icon p-3 rounded-full bg-muted hover:bg-primary/10 text-muted-foreground"
-            aria-label="LinkedIn"
-          >
-            <Linkedin className="w-5 h-5" />
-          </a>
-          <a
-            href="mailto:chiranjeevipothina325@gmail.com"
-            className="social-icon p-3 rounded-full bg-muted hover:bg-primary/10 text-muted-foreground"
-            aria-label="Email"
-          >
-            <Mail className="w-5 h-5" />
-          </a>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="animate-fade-in delay-600">
-          <button
-            onClick={() => onNavigate('about')}
-            className="inline-flex flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors"
-          >
-            <span className="text-sm">Scroll to explore</span>
-            <ArrowDown className="w-5 h-5 animate-bounce" />
-          </button>
-        </div>
-      </div>
-
-      {/* Stats bar */}
-      <div className="absolute bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold text-primary">Fresher</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Experience</div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold text-primary">5+</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Projects Completed</div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold text-primary">3</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Core Technologies</div>
-            </div>
-            <div>
-              <div className="text-2xl sm:text-3xl font-bold text-primary">100%</div>
-              <div className="text-xs sm:text-sm text-muted-foreground">Commitment</div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button asChild className={buttonSize}>
+              <a href="#projects">View projects</a>
+            </Button>
+            <Button asChild variant="outline" className={buttonSize}>
+              <a href={profile.resume} download>
+                Download resume
+              </a>
+            </Button>
+            <div className="-ml-3 flex w-full gap-1 sm:ml-0 sm:w-auto lg:-ml-3 lg:w-full xl:ml-0 xl:w-auto">
+              {socials.map(({ icon: Icon, label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="grid size-12 place-items-center rounded-full transition-colors hover:bg-secondary"
+                >
+                  <Icon className="size-6" />
+                </a>
+              ))}
             </div>
           </div>
+        </div>
+
+        <div className="mx-auto w-full max-w-[36rem] lg:-mr-6 lg:max-w-none">
+          <DashboardStack picked={hovered ?? picked} />
         </div>
       </div>
     </section>

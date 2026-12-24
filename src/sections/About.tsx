@@ -1,135 +1,63 @@
-import { useEffect, useRef, useState } from 'react';
-import { Code2, Database, Shield, Zap } from 'lucide-react';
+import { BriefcaseBusiness, GraduationCap, MapPin } from 'lucide-react';
+import { InvoiceDashboard } from '@/components/InvoiceDashboard';
+import { ResponsivePreview } from '@/components/ResponsivePreview';
+import stylesheet from '@/components/dashboard.css?raw';
+import { Section } from '@/components/Section';
+import { education, experience, profile } from '@/data/resume';
 
-const highlights = [
-  {
-    icon: Code2,
-    title: 'Full Stack Development',
-    description: 'Building end-to-end web applications with modern technologies',
-  },
-  {
-    icon: Database,
-    title: 'Database Design',
-    description: 'Designing efficient database schemas and optimizing queries',
-  },
-  {
-    icon: Shield,
-    title: 'Security First',
-    description: 'Implementing robust security measures and content protection',
-  },
-  {
-    icon: Zap,
-    title: 'Performance',
-    description: 'Optimizing applications for speed and scalability',
-  },
+const [job] = experience;
+const [degree] = education;
+
+const facts = [
+  { icon: BriefcaseBusiness, tone: 'coral', label: 'Current role', value: `${job.title}, ${job.company}`, detail: job.period },
+  { icon: GraduationCap, tone: 'sun', label: 'Degree', value: degree.degree, detail: `${degree.start} – ${degree.end}` },
+  { icon: MapPin, tone: 'sky', label: 'Location', value: profile.location },
 ];
 
 export function About() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  const [lead, ...rest] = profile.about;
 
   return (
-    <section
-      id="about"
-      ref={sectionRef}
-      className="section-padding bg-background"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div
-          className={`text-center mb-16 transition-all duration-700 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
-        >
-          <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
-            About Me
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Let Me <span className="gradient-text">Introduce</span> Myself
-          </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full" />
+    <Section id="about" title="About" className="pb-0 sm:pb-0">
+      <div className="mt-8 grid gap-x-20 gap-y-12 lg:grid-cols-[1.5fr_1fr]">
+        <div>
+          <p className="text-pretty font-display text-[clamp(1.5rem,1.2rem+1.3vw,2.125rem)] font-bold leading-[1.3] tracking-[-0.02em]">
+            {lead}
+          </p>
+          {rest.map((paragraph) => (
+            <p key={paragraph} className="mt-6 max-w-[44rem] text-pretty text-muted-foreground">
+              {paragraph}
+            </p>
+          ))}
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Column - Text Content */}
-          <div
-            className={`space-y-6 transition-all duration-700 delay-200 ${
-              isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'
-            }`}
-          >
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              I am a passionate <span className="text-primary font-medium">Full Stack Developer</span> and{' '}
-              <span className="text-primary font-medium">Python Developer</span> with hands-on experience
-              in building scalable web applications and secure backend systems.
-            </p>
-
-            <p className="text-muted-foreground leading-relaxed">
-              Currently working at <span className="text-foreground font-medium">Mastishka Information Technologies Pvt Ltd</span>,
-              I have contributed to the development of <span className="text-primary">Profirm360</span> platform
-              and implemented advanced security features for <span className="text-primary">NoTutor</span> video
-              streaming platform, including Signed URLs, Domain Locking, and Dynamic Watermarking.
-            </p>
-
-            <p className="text-muted-foreground leading-relaxed">
-              My expertise spans across the entire development stack, from designing robust backend
-              architectures with <span className="text-primary">Node.js</span> and{' '}
-              <span className="text-primary">Express.js</span> to implementing secure authentication
-              systems with <span className="text-primary">JWT</span> and optimizing{' '}
-              <span className="text-primary">MySQL</span> databases.
-            </p>
-
-            <div className="flex flex-wrap gap-3 pt-4">
-              {['Problem Solver', 'Team Player', 'Quick Learner', 'Detail Oriented'].map((trait) => (
-                <span
-                  key={trait}
-                  className="px-4 py-2 rounded-full bg-muted text-sm font-medium text-muted-foreground"
-                >
-                  {trait}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Column - Highlights Grid */}
-          <div
-            className={`grid sm:grid-cols-2 gap-4 transition-all duration-700 delay-400 ${
-              isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
-            }`}
-          >
-            {highlights.map((item, index) => (
-              <div
-                key={item.title}
-                className="skill-category p-6 rounded-xl card-hover"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                  <item.icon className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="font-semibold text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
+        <dl className="grid content-start gap-7">
+          {facts.map(({ icon: Icon, tone, label, value, detail }) => (
+            <div key={label} className="flex gap-5">
+              <span className={`${tone} grid size-14 shrink-0 place-items-center rounded-2xl bg-background text-foreground`}>
+                <Icon aria-hidden="true" className="size-7" strokeWidth={1.75} />
+              </span>
+              <div>
+                <dt className="text-base text-muted-foreground">{label}</dt>
+                <dd className="text-pretty font-semibold leading-snug">{value}</dd>
+                {detail && <dd className="text-base text-muted-foreground">{detail}</dd>}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
+          ))}
+        </dl>
       </div>
-    </section>
+
+      <div className="sky panel mt-14 lg:mt-20">
+        <div className="mb-6 px-1 sm:mb-8 lg:flex lg:items-end lg:justify-between lg:gap-12">
+          <h3 className="text-3xl leading-tight sm:text-4xl">The same dashboard, put together</h3>
+          <p className="mt-2 max-w-[30rem] text-pretty lg:mt-0">
+            This one works, at any width. Select a month in the chart to filter the invoices.
+          </p>
+        </div>
+        <ResponsivePreview stylesheet={stylesheet}>
+          <InvoiceDashboard />
+        </ResponsivePreview>
+      </div>
+    </Section>
   );
 }

@@ -4,7 +4,16 @@ module.exports = {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['"Red Hat Display"', "system-ui", "sans-serif"],
+        sans: ['"Red Hat Text"', "system-ui", "sans-serif"],
+        mono: ['"Red Hat Mono"', "ui-monospace", "monospace"],
+      },
       colors: {
+        good: "hsl(var(--good))",
+        warn: "hsl(var(--warn))",
+        bad: "hsl(var(--bad))",
+        chart: "hsl(var(--chart))",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

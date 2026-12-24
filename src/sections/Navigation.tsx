@@ -1,116 +1,118 @@
-import { useState } from 'react';
-import { Menu, X, Code2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Mark } from '@/components/Mark';
+import { profile } from '@/data/resume';
+import { useStore } from '@/lib/store';
+import { isDark, toggleTheme } from '@/lib/theme';
+import { watchView } from '@/lib/view';
 
-interface NavigationProps {
-  isScrolled: boolean;
-  activeSection: string;
-  onNavigate: (section: string) => void;
+const links = ['About', 'Experience', 'Projects', 'Skills', 'Education'].map((label) => ({
+  label,
+  id: label.toLowerCase(),
+}));
+
+const iconButton = 'grid size-11 place-items-center rounded-full transition-colors hover:bg-secondary';
+const contactButton =
+  'grid place-items-center rounded-full bg-foreground font-semibold text-background transition-opacity hover:opacity-90';
+
+function ThemeButton() {
+  const dark = useStore(isDark, (value) => value);
+
+  return (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}
+      className={iconButton}
+    >
+      {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
+    </button>
+  );
 }
 
-const navItems = [
-  { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'education', label: 'Education' },
-  { id: 'contact', label: 'Contact' },
-];
+export function Navigation({ activeSection }: { activeSection: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isOnHero, setIsOnHero] = useState(true);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const close = () => setIsOpen(false);
 
-export function Navigation({ isScrolled, activeSection, onNavigate }: NavigationProps) {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // The bar is blue for as long as it touches the blue top of the page. It is 72 px high, and one
+  // more pixel turns it white when the next section starts right below it.
+  useEffect(() => watchView(document.getElementById('hero')!, setIsOnHero, { rootMargin: '-73px 0px 0px' }), []);
 
-  const handleNavClick = (sectionId: string) => {
-    onNavigate(sectionId);
-    setIsMobileMenuOpen(false);
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && isOpen) {
+      close();
+      toggleRef.current?.focus();
+    }
   };
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-background/90 backdrop-blur-md shadow-sm border-b border-border'
-          : 'bg-transparent'
-      }`}
+    <header
+      onKeyDown={handleKeyDown}
+      className={`${isOnHero ? 'blue' : 'shadow-[0_1px_0_hsl(var(--border))]'} sticky top-0 z-50 bg-background text-foreground transition-colors duration-200`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <button
-            onClick={() => handleNavClick('hero')}
-            className="flex items-center gap-2 text-primary font-bold text-xl hover:opacity-80 transition-opacity"
-          >
-            <Code2 className="w-6 h-6" />
-            <span className="hidden sm:inline">Chiranjeevi</span>
-          </button>
+      <div className="wrap flex h-[4.5rem] items-center justify-between gap-2">
+        <a
+          href="#hero"
+          onClick={close}
+          className="flex items-center gap-2.5 whitespace-nowrap py-2 font-display text-lg font-extrabold tracking-tight sm:text-xl"
+        >
+          <Mark />
+          {profile.name}
+        </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`nav-link px-4 py-2 text-sm font-medium transition-colors ${
-                  activeSection === item.id
-                    ? 'text-primary'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {/* CTA Button */}
-          <div className="hidden md:block">
-            <Button
-              onClick={() => handleNavClick('contact')}
-              size="sm"
-              className="btn-shine"
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {links.map(({ label, id }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={activeSection === id ? 'true' : undefined}
+              className="rounded-full px-4 py-2 text-base font-medium transition-colors hover:bg-secondary aria-[current]:bg-accent aria-[current]:text-accent-foreground"
             >
-              Hire Me
-            </Button>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 text-foreground hover:text-primary transition-colors"
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`md:hidden transition-all duration-300 overflow-hidden ${
-          isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-        }`}
-      >
-        <div className="bg-background/95 backdrop-blur-md border-b border-border px-4 py-4 space-y-2">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item.id)}
-              className={`block w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                activeSection === item.id
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              }`}
-            >
-              {item.label}
-            </button>
+              {label}
+            </a>
           ))}
-          <Button
-            onClick={() => handleNavClick('contact')}
-            className="w-full mt-4 btn-shine"
+          <ThemeButton />
+          <a href="#contact" className={`${contactButton} ml-2 h-11 px-6 text-base`}>
+            Contact
+          </a>
+        </nav>
+
+        <div className="-mr-2.5 flex lg:hidden">
+          <ThemeButton />
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            className={iconButton}
           >
-            Hire Me
-          </Button>
+            {isOpen ? <X /> : <Menu />}
+          </button>
         </div>
       </div>
-    </nav>
+
+      {isOpen && (
+        <nav id="mobile-menu" aria-label="Main" className="wrap pb-6 lg:hidden">
+          {links.map(({ label, id }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={close}
+              aria-current={activeSection === id ? 'true' : undefined}
+              className="block border-t py-3.5 font-display text-xl font-bold aria-[current]:underline aria-[current]:decoration-2 aria-[current]:underline-offset-8"
+            >
+              {label}
+            </a>
+          ))}
+          <a href="#contact" onClick={close} className={`${contactButton} mt-3 h-14 w-full text-lg`}>
+            Contact
+          </a>
+        </nav>
+      )}
+    </header>
   );
 }

@@ -1,0 +1,23 @@
+/* Phone first: one column */
+.dashboard {
+  display: grid;
+  gap: 1.5rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+/* Tablet: totals side by side */
+@container (min-width: 460px) {
+  .totals { grid-template-columns: 1fr 1fr 1fr; }
+  .total { flex-direction: column; }
+  .row { grid-template-columns: 2fr 1fr 1fr 1fr; }
+}
+
+/* Desktop: the list moves beside the chart */
+@container (min-width: 700px) {
+  .dashboard { grid-template-columns: 3fr 2fr; }
+  .head, .totals { grid-column: 1 / -1; }
+  .row { grid-template-columns: 1fr auto; }
+}
