@@ -3,7 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chiranjeevi Portfolio</title>
+    <title>Pothina Chiranjeevi – Frontend Developer</title>
+    <meta
+      name="description"
+      content="Frontend developer in Visakhapatnam building responsive, user-facing web interfaces in HTML5, CSS3 and JavaScript."
+    />
+    <meta name="theme-color" content="#1f2fc2" />
+    <script>
+      // Brings back the visitor's dark colours before the first paint. See src/lib/theme.ts.
+      try {
+        document.documentElement.classList.toggle('dark', localStorage.getItem('colours') === 'dark');
+      } catch {}
+    </script>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f2fc2'/%3E%3Cpath d='M16 14l11 6-11 6-11-6z' fill='%23ff7446'/%3E%3Cpath d='M16 10l11 6-11 6-11-6z' fill='%23cfe0ff'/%3E%3Cpath d='M16 6l11 6-11 6-11-6z' fill='%23ffd23f'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Mono&family=Red+Hat+Text:wght@400;500;600;700&display=swap"
+    />
   </head>
   <body>
     <div id="root"></div>

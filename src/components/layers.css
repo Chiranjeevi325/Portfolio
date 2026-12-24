@@ -1,0 +1,388 @@
+/*
+ * Flat layers drawn in 3D. Everything is sized in --u, a 64th of the width of
+ * the drawing, so it scales as one piece.
+ *
+ * The hero turns the stage a little with --turn and --tilt. They aren't
+ * inherited, so a mouse move only restyles the stage and not what is on it.
+ */
+@property --turn {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tilt {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.layers {
+  container-type: inline-size;
+}
+
+.layers-stage {
+  --u: calc(100cqi / 64);
+  --gap: 14.5;
+  /* How far a layer slides out. On phones there is only the page margin for it. */
+  --pull: 1.125rem;
+
+  position: relative;
+  width: calc(45 * var(--u));
+  height: calc(38 * var(--u));
+  margin: calc(((var(--count) - 1) * var(--gap) * 0.415 - 2) * var(--u)) auto;
+  transform-style: preserve-3d;
+  transform: perspective(calc(240 * var(--u))) translateY(calc(((var(--count) - 1) * var(--gap) * 0.415 - 2.6) * var(--u)))
+    rotateX(calc(56deg + var(--tilt) * 1deg)) rotateZ(calc(-43deg + var(--turn) * 1deg));
+  transition: transform 0.4s ease-out;
+}
+
+@media (min-width: 768px) {
+  .layers-stage {
+    --pull: calc(11 * var(--u));
+  }
+}
+
+/* The row of shadows, each a step further down the screen, is the layer's thick edge. */
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) calc(6 * var(--u));
+  padding: calc(2 * var(--u)) calc(2 * var(--u)) 0;
+  border-radius: calc(2 * var(--u));
+  background: var(--face);
+  color: var(--text);
+  box-shadow:
+    calc(-0.2 * var(--u)) calc(0.2 * var(--u)) 0 var(--edge),
+    calc(-0.4 * var(--u)) calc(0.4 * var(--u)) 0 var(--edge),
+    calc(-0.6 * var(--u)) calc(0.6 * var(--u)) 0 var(--edge),
+    calc(-0.8 * var(--u)) calc(0.8 * var(--u)) 0 var(--edge),
+    calc(-1 * var(--u)) calc(1 * var(--u)) 0 var(--edge),
+    calc(-1.2 * var(--u)) calc(1.2 * var(--u)) 0 var(--edge),
+    calc(-1.4 * var(--u)) calc(1.4 * var(--u)) 0 var(--edge);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--i) * var(--gap) * var(--u)));
+  transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+/* All layers in one pile, halfway up */
+.is-closed .layer {
+  transform: translateZ(calc(((var(--count) - 1) * var(--gap) * 0.45 + var(--i) * 1.5) * var(--u)));
+}
+
+/* Slides out of the stack like a drawer. Rising a little keeps it level on the screen. */
+.layer.is-picked {
+  transform: translate3d(calc(-1 * var(--pull)), 0, calc((var(--i) * var(--gap) + 5) * var(--u)));
+}
+
+.layer[data-tone='coral'] {
+  --face: #ff7446;
+  --edge: #c6451b;
+  --text: #11163b;
+  --shade: rgb(160 45 0 / 0.55);
+}
+
+.layer[data-tone='sky'] {
+  --face: #cfe0ff;
+  --edge: #8eaaf2;
+  --text: #1f2fc2;
+  --shade: rgb(60 84 190 / 0.4);
+}
+
+.layer[data-tone='sun'] {
+  --face: #ffd23f;
+  --edge: #cc9a00;
+  --text: #11163b;
+  --shade: rgb(160 110 0 / 0.5);
+}
+
+.layer[data-tone='blue'] {
+  --face: #3a4be0;
+  --edge: #1b2796;
+  --text: #fff;
+  --shade: rgb(8 14 90 / 0.5);
+}
+
+.layer[data-tone='ink'] {
+  --face: #1e2560;
+  --edge: #0b0e2b;
+  --text: #fff;
+  --shade: rgb(2 4 30 / 0.55);
+}
+
+.layer-content {
+  min-width: 0;
+  min-height: 0;
+  transform-style: preserve-3d;
+}
+
+.layer-name {
+  position: relative;
+  align-self: center;
+  font: 800 calc(3.3 * var(--u)) / 1 'Red Hat Display', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* The shadow of the layer above. It leaves the two front edges in the light. */
+.layer-shade {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.layer-shade::before {
+  position: absolute;
+  inset: calc(-4 * var(--u)) calc(-4 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u));
+  background: var(--shade);
+  content: '';
+  filter: blur(calc(2.4 * var(--u)));
+}
+
+/* Columns that stand up from a layer. A column's height is its value times 9 units. */
+.columns-3d {
+  display: flex;
+  gap: calc(0.6 * var(--u));
+  height: 100%;
+  align-items: end;
+  transform-style: preserve-3d;
+}
+
+.column {
+  --top: #ff8d66;
+  --front: #f05a28;
+  --side: #c6451b;
+
+  position: relative;
+  flex: 1;
+  height: calc(2.4 * var(--u));
+  transform-style: preserve-3d;
+  transform: scaleZ(var(--value));
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) calc(0.5s + var(--n) * 40ms);
+}
+
+.is-closed .column {
+  transform: scaleZ(0);
+}
+
+.column.is-pointed {
+  --top: #4c5df0;
+  --front: #2c3cd0;
+  --side: #17229a;
+}
+
+.column::before,
+.column::after,
+.column i {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.column i {
+  background: var(--top);
+  transform: translateZ(calc(9 * var(--u)));
+}
+
+.column::before {
+  top: auto;
+  height: calc(9 * var(--u));
+  background: var(--front);
+  transform: rotateX(-90deg);
+  transform-origin: bottom;
+}
+
+.column::after {
+  right: auto;
+  width: calc(9 * var(--u));
+  background: var(--side);
+  transform: rotateY(-90deg);
+  transform-origin: left;
+}
+
+/* One dashboard on three layers: its tags, its styles, and its data */
+.mini {
+  display: grid;
+  gap: calc(1.2 * var(--u)) calc(1.4 * var(--u));
+  height: 100%;
+  grid-template: calc(3.2 * var(--u)) calc(5.4 * var(--u)) minmax(0, 1fr) / 1.25fr 1fr;
+  font: 600 calc(1.35 * var(--u)) / 1.3 'Red Hat Text', system-ui, sans-serif;
+  transform-style: preserve-3d;
+}
+
+.mini > * {
+  min-width: 0;
+  min-height: 0;
+  border-radius: calc(1 * var(--u));
+}
+
+.mini-head,
+.mini-totals {
+  grid-column: 1 / -1;
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: calc(1.2 * var(--u));
+}
+
+.mini-totals {
+  display: grid;
+  gap: calc(1.2 * var(--u));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mini-totals > *,
+.mini-list > * {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: calc(1.2 * var(--u));
+  border-radius: calc(1 * var(--u));
+}
+
+.mini-chart {
+  padding: calc(1.4 * var(--u)) calc(1.2 * var(--u));
+  transform-style: preserve-3d;
+}
+
+.mini-list {
+  display: grid;
+  gap: calc(0.9 * var(--u));
+  font-size: calc(1.25 * var(--u));
+  white-space: nowrap;
+}
+
+.mini-list > * {
+  padding-inline: calc(1 * var(--u));
+}
+
+.mini.is-tags {
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
+}
+
+.mini.is-tags > *,
+.mini.is-tags .mini-totals > *,
+.mini.is-tags .mini-list > * {
+  box-shadow: inset 0 0 0 calc(0.2 * var(--u)) rgb(255 255 255 / 0.8);
+}
+
+.mini.is-tags > .mini-totals,
+.mini.is-tags > .mini-list {
+  box-shadow: none;
+}
+
+.mini.is-styles .mini-head,
+.mini.is-styles .mini-totals > *,
+.mini.is-styles .mini-chart,
+.mini.is-styles .mini-list > * {
+  background: #fff;
+}
+
+.mini.is-styles .mini-chart {
+  display: flex;
+  gap: calc(0.6 * var(--u));
+}
+
+.mini.is-styles .mini-chart i {
+  flex: 1;
+  border-radius: calc(0.4 * var(--u));
+  background: #e3ecff;
+}
+
+.mini.is-styles .mini-list > *::before,
+.mini.is-styles .mini-head::after {
+  width: 55%;
+  height: calc(0.9 * var(--u));
+  border-radius: calc(1 * var(--u));
+  background: #cfe0ff;
+  content: '';
+}
+
+.mini.is-styles .mini-head::after {
+  width: 18%;
+}
+
+.mini.is-data .mini-totals > *,
+.mini.is-data .mini-list > * {
+  background: #fff;
+}
+
+.mini.is-data .mini-chart {
+  background: rgb(204 154 0 / 0.35);
+}
+
+.mini.is-data .mini-totals > * {
+  align-content: center;
+  flex-wrap: wrap;
+  font-weight: 700;
+  font-size: calc(1.75 * var(--u));
+  line-height: 1.15;
+}
+
+.mini.is-data .mini-totals small {
+  width: 100%;
+  font-weight: 500;
+  font-size: calc(1.2 * var(--u));
+}
+
+.mini.is-data .mini-totals .is-pointed {
+  background: #1f2fc2;
+  color: #fff;
+}
+
+.mini.is-data em {
+  padding: calc(0.2 * var(--u)) calc(0.7 * var(--u));
+  border-radius: calc(1.2 * var(--u));
+  background: #ffe999;
+  font-style: normal;
+  font-size: calc(1.1 * var(--u));
+}
+
+/* Simple pictures on the layers of the project drawings */
+.mini-rows {
+  display: grid;
+  gap: calc(1.2 * var(--u));
+  height: 100%;
+}
+
+.mini-rows span {
+  border-radius: calc(0.8 * var(--u));
+  background: rgb(255 255 255 / 0.35);
+}
+
+[data-tone='sky'] .mini-rows span {
+  background: rgb(255 255 255 / 0.85);
+}
+
+.mini-names {
+  display: grid;
+  height: 100%;
+  align-items: center;
+  grid-template-columns: repeat(3, 1fr);
+  font: 700 calc(3 * var(--u)) / 1 'Red Hat Display', system-ui, sans-serif;
+  opacity: 0.45;
+}
+
+.mini-badge {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+.mini-badge svg {
+  width: calc(17 * var(--u));
+  height: calc(17 * var(--u));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layers-stage,
+  .layer,
+  .column {
+    transition: none;
+  }
+}

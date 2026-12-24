@@ -1,231 +1,184 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  Code2,
-  Database,
-  Globe,
-  Layers,
-  Server,
-  Shield,
-} from 'lucide-react';
+import { useState, type PointerEvent, type ReactNode } from 'react';
+import { Section } from '@/components/Section';
+import { experience, projects, skills } from '@/data/resume';
 
-const skillCategories = [
-  {
-    title: 'Languages',
-    icon: Code2,
-    skills: [
-      { name: 'Python', level: 90 },
-      { name: 'JavaScript', level: 85 },
-      { name: 'SQL', level: 80 },
-    ],
-    color: 'from-blue-500 to-cyan-500',
-  },
-  {
-    title: 'Frontend',
-    icon: Globe,
-    skills: [
-      { name: 'HTML5', level: 90 },
-      { name: 'CSS3', level: 85 },
-      { name: 'Responsive Design', level: 80 },
-    ],
-    color: 'from-purple-500 to-pink-500',
-  },
-  {
-    title: 'Backend',
-    icon: Server,
-    skills: [
-      { name: 'Node.js', level: 85 },
-      { name: 'Express.js', level: 85 },
-      { name: 'REST APIs', level: 90 },
-    ],
-    color: 'from-green-500 to-emerald-500',
-  },
-  {
-    title: 'Databases',
-    icon: Database,
-    skills: [
-      { name: 'MySQL', level: 85 },
-      { name: 'Database Design', level: 80 },
-      { name: 'Query Optimization', level: 75 },
-    ],
-    color: 'from-orange-500 to-amber-500',
-  },
-  {
-    title: 'Security',
-    icon: Shield,
-    skills: [
-      { name: 'JWT Authentication', level: 90 },
-      { name: 'Signed URLs', level: 85 },
-      { name: 'Content Protection', level: 90 },
-    ],
-    color: 'from-red-500 to-rose-500',
-  },
-  {
-    title: 'Core Concepts',
-    icon: Layers,
-    skills: [
-      { name: 'Data Structures', level: 85 },
-      { name: 'OOP', level: 90 },
-      { name: 'DBMS', level: 80 },
-    ],
-    color: 'from-indigo-500 to-violet-500',
-  },
-  {
-    title: 'Tools & Platforms',
-    icon: Layers,
-    skills: [
-      { name: 'Git', level: 85 },
-      { name: 'Antigravity', level: 95 },
-      { name: 'Linux', level: 75 },
-    ],
-    color: 'from-green-500 to-cyan-500',
-  }
+const places = [
+  ...experience.map(({ company, title, tone }) => ({
+    name: company,
+    short: company,
+    kind: title,
+    tone,
+    href: '#experience',
+  })),
+  ...projects.map(({ name, short, kind, id, tone }) => ({
+    name,
+    short: short ?? name,
+    kind,
+    tone,
+    href: `#${id}`,
+  })),
 ];
+const allSkills = skills.flatMap(({ items }) => items);
+const findPlace = (name: string) => places.find((place) => place.name === name);
+const findUses = (name: string) => allSkills.find((skill) => skill.name === name)?.uses ?? {};
 
-const techStack = [
-  'Python',
-  'JavaScript',
-  'Node.js',
-  'Express.js',
-  'MySQL',
-  'HTML5',
-  'CSS3',
-  'REST API',
-  'JWT',
-  'Git',
-  'Postman',
-  'Linux',
-];
-
-export function Skills() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [animatedSkills, setAnimatedSkills] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          // Animate skill bars after section becomes visible
-          setTimeout(() => {
-            const allSkills = new Set<string>();
-            skillCategories.forEach((cat) => {
-              cat.skills.forEach((skill) => {
-                allSkills.add(`${cat.title}-${skill.name}`);
-              });
-            });
-            setAnimatedSkills(allSkills);
-          }, 500);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
+/** What to show for a skill (where it was used) or a place (the skills that went into it). */
+function getDetails(name: string) {
+  const place = findPlace(name);
+  if (place) {
+    // Skills with the same note share an entry.
+    const names = new Map<string, string[]>();
+    for (const { name: skill, uses } of allSkills) {
+      const note = uses[name];
+      if (note) names.set(note, [...(names.get(note) ?? []), skill]);
     }
+    return { kind: place.kind, entries: [...names].map(([note, same]) => ({ label: same.join(', '), note })) };
+  }
+  return { kind: '', entries: Object.entries(findUses(name)).map(([label, note]) => ({ label, note })) };
+}
 
-    return () => observer.disconnect();
-  }, []);
+/** A small square in the colour of a place, or an empty one. */
+function Swatch({ tone }: { tone?: string }) {
+  return (
+    <span
+      className={`size-3 shrink-0 rounded-[3px] shadow-[inset_0_0_0_1.5px_currentColor] ${
+        tone ? `${tone} bg-background` : 'opacity-25'
+      }`}
+    />
+  );
+}
+
+function Details({ name }: { name: string }) {
+  const { kind, entries } = getDetails(name);
 
   return (
-    <section
-      id="skills"
-      ref={sectionRef}
-      className="section-padding bg-muted/30"
-    >
-      <div className="max-w-7xl mx-auto">
-        {/* Section Header */}
-        <div
-          className={`text-center mb-16 transition-all duration-700 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+    <>
+      {kind && <p className="mb-4 font-medium leading-snug">{kind}</p>}
+      {/* A skill has a few entries at most, so they can be larger than the long lists of a place. */}
+      <ul className={`grid gap-3.5 ${kind ? '' : 'lg:gap-6 lg:text-xl'}`}>
+        {entries.map(({ label, note }) => {
+          const place = findPlace(label);
+          return (
+            <li key={label} className="leading-snug">
+              {place ? (
+                <a href={place.href} className="link -my-1.5 inline-block py-1.5">
+                  {label}
+                </a>
+              ) : (
+                <span className="font-semibold">{label}</span>
+              )}
+              <p className={`mt-0.5 text-pretty text-base leading-snug text-muted-foreground ${kind ? '' : 'lg:text-lg lg:leading-snug'}`}>
+                {note}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col">
+      <h3 className="text-xl tracking-tight">{title}</h3>
+      <ul className="mt-3 grid gap-2 lg:flex-1 lg:grid-rows-4">{children}</ul>
+    </div>
+  );
+}
+
+export function Skills() {
+  const [picked, setPicked] = useState('Node.js');
+  const [hovered, setHovered] = useState<string | null>(null);
+  const shown = hovered ?? picked;
+  const panelTone = findPlace(shown)?.tone ?? 'blue';
+
+  /** A button for a skill or a place. Hovering previews and clicking keeps it. Touches only click. */
+  const option = (name: string, tone: string | undefined, label: ReactNode) => (
+    <li key={name}>
+      <button
+        type="button"
+        aria-pressed={name === picked}
+        onClick={() => setPicked(name)}
+        onPointerEnter={(event: PointerEvent) => event.pointerType === 'mouse' && setHovered(name)}
+        onPointerLeave={() => setHovered(null)}
+        className={`w-full rounded-xl text-left font-medium leading-tight lg:h-full ${
+          name === picked ? 'ring-[3px] ring-ring ring-offset-2 ring-offset-muted focus-visible:outline-offset-[7px]' : ''
+        }`}
+      >
+        <span
+          className={`flex h-full min-h-12 items-center justify-between gap-3 rounded-xl px-4 py-2 transition-colors ${
+            tone ? `${tone} bg-background text-foreground` : 'bg-card hover:bg-accent'
           }`}
         >
-          <span className="inline-block px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-4">
-            My Skills
-          </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Technical <span className="gradient-text">Expertise</span>
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            A comprehensive overview of my technical skills and proficiency levels
-            across various technologies and domains.
-          </p>
-          <div className="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full mt-4" />
+          {label}
+        </span>
+      </button>
+      {/* Without room for the panel at the side, the details open right under the button. */}
+      {name === picked && (
+        <div className={`${panelTone} mt-2 rounded-xl bg-background p-5 text-foreground lg:hidden`}>
+          <Details name={picked} />
         </div>
+      )}
+    </li>
+  );
 
-        {/* Skills Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-          {skillCategories.map((category, categoryIndex) => (
-            <div
-              key={category.title}
-              className={`skill-category rounded-xl p-6 transition-all duration-700 ${
-                isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
-              style={{ transitionDelay: `${categoryIndex * 100}ms` }}
-            >
-              {/* Category Header */}
-              <div className="flex items-center gap-3 mb-6">
-                <div
-                  className={`w-10 h-10 rounded-lg bg-gradient-to-br ${category.color} flex items-center justify-center`}
-                >
-                  <category.icon className="w-5 h-5 text-white" />
-                </div>
-                <h3 className="font-semibold text-lg">{category.title}</h3>
-              </div>
-
-              {/* Skills List */}
-              <div className="space-y-4">
-                {category.skills.map((skill) => (
-                  <div key={skill.name}>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-sm font-medium text-foreground">
-                        {skill.name}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {skill.level}%
-                      </span>
-                    </div>
-                    <div className="h-2 bg-muted rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full bg-gradient-to-r ${category.color} skill-bar`}
-                        style={{
-                          width: animatedSkills.has(`${category.title}-${skill.name}`)
-                            ? `${skill.level}%`
-                            : '0%',
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+  return (
+    <Section
+      id="skills"
+      title="Skills"
+      className="bg-muted"
+      aside={<p>Each square stands for a place where I’ve used the skill. Select a skill or a project for the details.</p>}
+    >
+      <div className="mt-10 grid gap-x-8 gap-y-10 lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-x-10">
+        <div className="grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3">
+          <Group title="Work and projects">
+            {places.map(({ name, short, tone }) =>
+              option(
+                name,
+                name === shown || findUses(shown)[name] ? tone : undefined,
+                <>
+                  {short}
+                  <Swatch tone={tone} />
+                </>
+              )
+            )}
+          </Group>
+          {skills.map(({ group, items }) => (
+            <Group key={group} title={group}>
+              {items.map(({ name, uses }) =>
+                option(
+                  name,
+                  name === shown ? 'blue' : uses[shown] && findPlace(shown)?.tone,
+                  <>
+                    {name}
+                    <span className="flex gap-1">
+                      {places.map((place) => (
+                        <Swatch key={place.name} tone={uses[place.name] && place.tone} />
+                      ))}
+                    </span>
+                  </>
+                )
+              )}
+            </Group>
           ))}
         </div>
 
-        {/* Tech Stack Tags */}
-        <div
-          className={`text-center transition-all duration-700 delay-500 ${
-            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-          }`}
+        {/* The longest lists lie unseen behind the one that shows, so the panel keeps its height. */}
+        <aside
+          className={`${panelTone} hidden rounded-[2rem] bg-background p-8 text-foreground transition-colors lg:grid lg:[&>*]:[grid-area:1/1]`}
         >
-          <h3 className="text-xl font-semibold mb-6">Technologies I Work With</h3>
-          <div className="flex flex-wrap justify-center gap-3">
-            {techStack.map((tech, index) => (
-              <span
-                key={tech}
-                className="tech-tag px-4 py-2 rounded-full text-sm font-medium cursor-default"
-                style={{
-                  animationDelay: `${index * 50}ms`,
-                }}
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </div>
+          {[shown, ...places.map(({ name }) => name)].map((name, i) => (
+            <div key={i} className={i === 0 ? '' : 'invisible'}>
+              <h3 className="mb-4 text-3xl leading-tight">{name}</h3>
+              <Details name={name} />
+            </div>
+          ))}
+        </aside>
       </div>
-    </section>
+      <p role="status" className="sr-only">
+        {picked}: {getDetails(picked).entries.map(({ label, note }) => `${label}, ${note}`).join('. ')}
+      </p>
+    </Section>
   );
 }
